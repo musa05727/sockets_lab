@@ -19,6 +19,7 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 #include <errno.h>
+#include <time.h>
 // define some constants 
 #define MAX 512
 #define SERVER_HOST "localhost"
@@ -41,6 +42,11 @@ int is_valid_integer(const char *str);
 int find_account(int account_num); 
 int main (void)
 {
+  FILE *fp = fopen("transcript.txt", "w");
+  if(fp == NULL){
+    exit(EXIT_FAILURE); 
+  }
+  time_t now; 
   int index = 0; 
   int found;
   int account_num; 
@@ -62,6 +68,7 @@ int main (void)
   
   while(1)
   {
+    now = time(NULL); 
     //n = read(csock, line, MAX);
     n = recvfrom(csock, line, MAX, 0, NULL, NULL);
     if (n == 0)
@@ -105,21 +112,32 @@ int main (void)
     }else{
       found = find_account(account_num); 
       if(strcmp(token, "withdraw") == 0){
-      if(num > accounts[found].balance){
-        sprintf(response, "Server response: Withdrawal of $%.2f unsucessful. Balance : %.2f", num, 
-          accounts[found].balance); 
-        strcpy(line, response); 
-      }else{ 
-        accounts[found].balance -= num; 
-        sprintf(response, "Server response: Withdrawal of $%.2f sucessful. Balance : %.2f", num, 
-          accounts[found].balance); 
-        strcpy(line, response); 
-      }
+        if(num > accounts[found].balance){
+          sprintf(response, "Server response: Withdrawal of $%.2f unsucessful. Balance : %.2f", num, 
+            accounts[found].balance); 
+          strcpy(line, response); 
+          
+        }else{ 
+          accounts[found].balance -= num; 
+          sprintf(response, "Server response: Withdrawal of $%.2f sucessful. Balance : %.2f", num, 
+            accounts[found].balance); 
+          strcpy(line, response); 
+          fprintf(fp, "%s", ctime(&now)); 
+          fprintf(fp, "Account: %d - Withdrawal of $%.2f successful. New balance: %.2f\n", 
+            accounts[found].account_number, num, accounts[found].balance); 
+          fflush(fp);
+          
+        }
       }else if(strcmp(token , "deposit") == 0){
         accounts[found].balance += num; 
         sprintf(response, "Server response: Deposit of $%.2f sucessful. Balance : %.2f", num,
            accounts[found].balance); 
         strcpy(line, response); 
+        fprintf(fp, "%s", ctime(&now)); 
+        fprintf(fp, "Account: %d - Deposit of $%.2f successful. New balance: %.2f\n", 
+            accounts[found].account_number, num, accounts[found].balance); 
+        fflush(fp); 
+        
       }
       
     }
@@ -128,7 +146,9 @@ int main (void)
     }
     
   }
+   
   }
+  fclose(fp);  
   return 0;
 }
 
