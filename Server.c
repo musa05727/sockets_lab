@@ -99,10 +99,6 @@ int main (void)
           strcpy(line, response); 
         }
       }
-      /*if(strcmp(token, "balance") == 0){
-        sprintf(response, "Server response: Current balance: %.2f", balance); 
-        strcpy(line, response); 
-      }*/
     }else{
       if(strcmp(token, "withdraw") == 0){
       if(num > accounts[find_account(account_num)].balance){
@@ -123,9 +119,7 @@ int main (void)
     if(strcmp(token, "exit")){
       n = sendto(csock, line, MAX, 0, (struct sockaddr *)&client_addr, sizeof(client_addr));
     }
-    //n = sendto(csock, line, MAX, 0, (struct sockaddr *)&client_addr, sizeof(client_addr));
-    //printf("server wrote %s\n", line);
-    //if (!strcmp(line,"quit")) return 0;
+    
   }
   }
   return 0;
