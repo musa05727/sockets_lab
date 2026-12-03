@@ -82,11 +82,12 @@ int main (void)
     } 
     char response[512]; 
     if(token2 == NULL){
+      //user entered an account number
       if(is_valid_integer(token)){
         account_num = atoi(token); 
-        found = find_account(account_num); 
+        //found = find_account(account_num); 
         //not found
-        if(found == -1){
+        if(find_account(account_num) == -1){
           if(index < 15){
             accounts[index].account_number = account_num; 
             accounts[index].balance = 0; 
@@ -94,24 +95,30 @@ int main (void)
           }
         }
       }else{
+        //user entered balance
         if(strcmp(token, "balance") == 0){
-          sprintf(response, "Server response: Current balance: %.2f", accounts[find_account(account_num)].balance); 
+          sprintf(response, "Server response: Current balance: %.2f", 
+            accounts[find_account(account_num)].balance); 
           strcpy(line, response); 
         }
       }
     }else{
+      found = find_account(account_num); 
       if(strcmp(token, "withdraw") == 0){
-      if(num > accounts[find_account(account_num)].balance){
-        sprintf(response, "Server response: Withdrawal of $%.2f unsucessful. Balance : %.2f", num, accounts[find_account(account_num)].balance); 
+      if(num > accounts[found].balance){
+        sprintf(response, "Server response: Withdrawal of $%.2f unsucessful. Balance : %.2f", num, 
+          accounts[found].balance); 
         strcpy(line, response); 
       }else{ 
-        accounts[find_account(account_num)].balance -= num; 
-        sprintf(response, "Server response: Withdrawal of $%.2f sucessful. Balance : %.2f", num, accounts[find_account(account_num)].balance); 
+        accounts[found].balance -= num; 
+        sprintf(response, "Server response: Withdrawal of $%.2f sucessful. Balance : %.2f", num, 
+          accounts[found].balance); 
         strcpy(line, response); 
       }
       }else if(strcmp(token , "deposit") == 0){
-        accounts[find_account(account_num)].balance += num; 
-        sprintf(response, "Server response: Deposit of $%.2f sucessful. Balance : %.2f", num, accounts[find_account(account_num)].balance); 
+        accounts[found].balance += num; 
+        sprintf(response, "Server response: Deposit of $%.2f sucessful. Balance : %.2f", num,
+           accounts[found].balance); 
         strcpy(line, response); 
       }
       
