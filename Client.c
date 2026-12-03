@@ -33,11 +33,19 @@ int client_init();
 int main (void)
 {
   int n;
-  int account_number;
+  int count = 0; 
   char line[MAX], ans[MAX];
   client_init();
   while (strcmp(line,"exit")) // processing loop
   {
+    if(count == 0){
+      printf("Enter account number: "); 
+      fgets(line, MAX, stdin);
+      line[strlen(line)-1] = 0;
+      write(sock, line, MAX);
+      read(sock, ans, MAX);
+      count ++; 
+    }
     printf("Enter command(withdraw <amount>, deposit <amount>, balance, exit): "); 
     //bzero(line, MAX);
     fgets(line, MAX, stdin);

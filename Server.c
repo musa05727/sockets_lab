@@ -18,7 +18,7 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
-
+#include <errno.h>
 // define some constants 
 #define MAX 512
 #define SERVER_HOST "localhost"
@@ -26,16 +26,26 @@
 #define BUFLEN 512
 #define SERVER_PORT 1234
 
+
+typedef struct{
+  float balance; 
+  int account_number; 
+}Accounts; 
+Accounts accounts[15]; 
 char line[BUFLEN];
 struct sockaddr_in server_addr, client_addr;
 int mysock, csock, r, len, n;
 
 int server_init();
-
+int is_valid_integer(const char *str);
+int find_account(int account_num); 
 int main (void)
 {
+  int index = 0; 
+  int found;
+  int account_num; 
   char line[MAX];
-  float balance = 0; 
+  //float balance = 0;  
   server_init();
   while (1) //Try to accept a client request
   {
@@ -69,27 +79,43 @@ int main (void)
     float num; 
     if(token2 != NULL){
       num = atof(token2); 
-    }
-
+    } 
     char response[512]; 
     if(token2 == NULL){
-      if(strcmp(token, "balance") == 0){
+      if(is_valid_integer(token)){
+        account_num = atoi(token); 
+        found = find_account(account_num); 
+        //not found
+        if(found == -1){
+          if(index < 15){
+            accounts[index].account_number = account_num; 
+            accounts[index].balance = 0; 
+            index++;
+          }
+        }
+      }else{
+        if(strcmp(token, "balance") == 0){
+          sprintf(response, "Server response: Current balance: %.2f", accounts[find_account(account_num)].balance); 
+          strcpy(line, response); 
+        }
+      }
+      /*if(strcmp(token, "balance") == 0){
         sprintf(response, "Server response: Current balance: %.2f", balance); 
         strcpy(line, response); 
-      }
+      }*/
     }else{
       if(strcmp(token, "withdraw") == 0){
-      if(num > balance){
-        sprintf(response, "Server response: Withdrawal of $%.2f unsucessful. Balance : %.2f", num, balance); 
+      if(num > accounts[find_account(account_num)].balance){
+        sprintf(response, "Server response: Withdrawal of $%.2f unsucessful. Balance : %.2f", num, accounts[find_account(account_num)].balance); 
         strcpy(line, response); 
       }else{ 
-        balance -= num; 
-        sprintf(response, "Server response: Withdrawal of $%.2f sucessful. Balance : %.2f", num, balance); 
+        accounts[find_account(account_num)].balance -= num; 
+        sprintf(response, "Server response: Withdrawal of $%.2f sucessful. Balance : %.2f", num, accounts[find_account(account_num)].balance); 
         strcpy(line, response); 
       }
       }else if(strcmp(token , "deposit") == 0){
-        balance += num; 
-        sprintf(response, "Server response: Deposit of $%.2f sucessful. Balance : %.2f", num, balance); 
+        accounts[find_account(account_num)].balance += num; 
+        sprintf(response, "Server response: Deposit of $%.2f sucessful. Balance : %.2f", num, accounts[find_account(account_num)].balance); 
         strcpy(line, response); 
       }
       
@@ -126,4 +152,29 @@ int server_init()
   printf("server is listening  ...\n");
   listen(mysock, 5); // queue length of 5
   printf("server init done\n");
+}
+
+int is_valid_integer(const char *str) {
+    if (str == NULL || *str == '\0') {
+        return 0;
+    }
+
+    char *endptr;
+    errno = 0; 
+
+    strtol(str, &endptr, 10);
+    if (errno == ERANGE) {
+        return 0;
+    }
+
+    return (endptr != str) && (*endptr == '\0');
+}
+
+int find_account(int account_num){
+  for(int i = 0; i<15; i++){
+    if(accounts[i].account_number == account_num){
+      return i; 
+    }
+  }
+  return -1; 
 }
