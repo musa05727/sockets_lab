@@ -6,7 +6,7 @@
 *  Note: 
 *        ./Client
 *        ./Server
-* need to add account number functionality, need transcript log
+* 
 ***********************************************/  
 
 #include <stdio.h>
@@ -32,17 +32,18 @@ typedef struct{
   float balance; 
   int account_number; 
 }Accounts; 
-Accounts accounts[15]; 
+Accounts accounts[100]; 
 char line[BUFLEN];
 struct sockaddr_in server_addr, client_addr;
-int mysock, csock, r, len, n;
+int mysock, csock, r, n;
+socklen_t len; 
 
 int server_init();
 int is_valid_integer(const char *str);
 int find_account(int account_num); 
 int main (void)
 {
-  FILE *fp = fopen("transcript.txt", "w");
+  FILE *fp = fopen("transcript.log", "w");
   if(fp == NULL){
     exit(EXIT_FAILURE); 
   }
@@ -70,7 +71,7 @@ int main (void)
   {
     now = time(NULL); 
     //n = read(csock, line, MAX);
-    n = recvfrom(csock, line, MAX, 0, NULL, NULL);
+    int n = recvfrom(csock, line, MAX, 0, NULL, NULL);
     if (n == 0)
     {
       printf("server client died, server loops\n");
@@ -173,6 +174,7 @@ int server_init()
   printf("server is listening  ...\n");
   listen(mysock, 5); // queue length of 5
   printf("server init done\n");
+  return 0; 
 }
 
 int is_valid_integer(const char *str) {
